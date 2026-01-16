@@ -1,0 +1,208 @@
+[gd_scene load_steps=7 format=3 uid="uid://o7pt1wh4q8ej"]
+
+[ext_resource type="Theme" uid="uid://bjvp346fy0iw1" path="res://UI/Theme.tres" id="1_pbw6q"]
+[ext_resource type="Script" uid="uid://dy358ybu0she2" path="res://Scripts/UIController.cs" id="2_v1gob"]
+[ext_resource type="Shader" uid="uid://bsp7tyn8y4gr4" path="res://Shaders/Fractal.gdshader" id="3_jw32o"]
+[ext_resource type="Script" uid="uid://b37351rt7fgrr" path="res://Scripts/FractalController.cs" id="4_50glp"]
+[ext_resource type="Script" uid="uid://cy538g5w4hwd4" path="res://Scripts/LabelWithIcon.cs" id="5_vy5pj"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rxg2q"]
+shader = ExtResource("3_jw32o")
+shader_parameter/u_center = Vector2(0, 0)
+shader_parameter/u_scale = 1.0
+shader_parameter/u_aspect = 1.0
+shader_parameter/u_max_iterations = 256
+shader_parameter/u_fractal_type = 0
+shader_parameter/u_julia_c = Vector2(-0.4, 0.6)
+shader_parameter/u_color_offset = 0.0
+shader_parameter/u_power = 3.0
+shader_parameter/u_color_scheme = 0
+shader_parameter/u_smooth_coloring = true
+
+[node name="Root" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_pbw6q")
+script = ExtResource("2_v1gob")
+
+[node name="FractalRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_rxg2q")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 558.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("4_50glp")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 558.0
+grow_vertical = 2
+
+[node name="SettingsTitle" type="RichTextLabel" parent="Panel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -130.0
+offset_top = 18.0
+offset_right = 130.0
+offset_bottom = 42.0
+grow_horizontal = 2
+theme_override_font_sizes/normal_font_size = 24
+text = "Settings
+"
+fit_content = true
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SettingsContainer" type="VBoxContainer" parent="Panel"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 60.0
+offset_right = 514.0
+offset_bottom = 520.0
+
+[node name="FractalTypeLabel" type="RichTextLabel" parent="Panel/SettingsContainer"]
+layout_mode = 2
+text = "Fractal type"
+fit_content = true
+
+[node name="FractalTypeOptionButton" type="OptionButton" parent="Panel/SettingsContainer"]
+layout_mode = 2
+
+[node name="IterationsLabel" type="RichTextLabel" parent="Panel/SettingsContainer"]
+layout_mode = 2
+text = "Iterations: 128"
+fit_content = true
+
+[node name="IterationsSlider" type="HSlider" parent="Panel/SettingsContainer"]
+layout_mode = 2
+min_value = 1.0
+max_value = 1024.0
+value = 256.0
+
+[node name="JuliaCLabel" type="RichTextLabel" parent="Panel/SettingsContainer"]
+layout_mode = 2
+text = "Julia C: (-0,40, 0,60i)"
+fit_content = true
+
+[node name="JuliaCRealSlider" type="HSlider" parent="Panel/SettingsContainer"]
+layout_mode = 2
+
+[node name="JuliaCImagSlider" type="HSlider" parent="Panel/SettingsContainer"]
+layout_mode = 2
+
+[node name="RandomJuliaButton" type="Button" parent="Panel/SettingsContainer"]
+layout_mode = 2
+text = "Random Julia C"
+
+[node name="PowerLabel" type="RichTextLabel" parent="Panel/SettingsContainer"]
+layout_mode = 2
+text = "Multibrot power: 3,0"
+fit_content = true
+
+[node name="PowerSlider" type="HSlider" parent="Panel/SettingsContainer"]
+layout_mode = 2
+
+[node name="Color scheme" type="RichTextLabel" parent="Panel/SettingsContainer"]
+layout_mode = 2
+text = "Color scheme
+"
+fit_content = true
+
+[node name="ColorSchemeOption" type="OptionButton" parent="Panel/SettingsContainer"]
+layout_mode = 2
+
+[node name="SmoothColorLabel" type="RichTextLabel" parent="Panel/SettingsContainer"]
+layout_mode = 2
+text = "Smooth color"
+fit_content = true
+
+[node name="SmoothColoringCheck" type="CheckButton" parent="Panel/SettingsContainer"]
+layout_mode = 2
+
+[node name="ColorOffsetLabel" type="RichTextLabel" parent="Panel/SettingsContainer"]
+layout_mode = 2
+text = "Color shift: 0,0"
+fit_content = true
+
+[node name="ColorOffsetSlider" type="HSlider" parent="Panel/SettingsContainer"]
+layout_mode = 2
+
+[node name="ControlsTitle" type="RichTextLabel" parent="Panel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -130.0
+offset_top = 540.0
+offset_right = 130.0
+offset_bottom = 564.0
+grow_horizontal = 2
+theme_override_font_sizes/normal_font_size = 24
+text = "Controls"
+fit_content = true
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ControlsContainer" type="VBoxContainer" parent="Panel"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 580.0
+offset_right = 514.0
+offset_bottom = 792.0
+
+[node name="Label" type="RichTextLabel" parent="Panel/ControlsContainer"]
+layout_mode = 2
+text = "Move - W, A, S, D, Left Shift"
+fit_content = true
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("5_vy5pj")
+IconPath = "res://Sprites/move.png"
+LabelText = "Move - W, A, S, D, Left Shift"
+
+[node name="Label2" type="RichTextLabel" parent="Panel/ControlsContainer"]
+layout_mode = 2
+text = "Pan - Mouse Button, Trackpad"
+fit_content = true
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("5_vy5pj")
+IconPath = "res://Sprites/pan.png"
+LabelText = "Pan - Mouse Button, Trackpad"
+
+[node name="Label3" type="RichTextLabel" parent="Panel/ControlsContainer"]
+layout_mode = 2
+text = "Zoom - Mouse Wheel, E, Q, +, -"
+fit_content = true
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("5_vy5pj")
+IconPath = "res://Sprites/zoom.png"
+LabelText = "Zoom - Mouse Wheel, E, Q, +, -"
+
+[node name="ResetButton" type="Button" parent="Panel"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -85.0
+offset_top = -60.0
+offset_right = 85.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Reset"

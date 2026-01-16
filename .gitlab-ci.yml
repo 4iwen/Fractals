@@ -1,0 +1,20 @@
+include:
+ - $ACADEMY_INCLUDE
+
+cache:
+  paths:
+    - .gallery/
+
+variables:
+  ACADEMY_DEFAULT_DOCKER_IMAGE: registry.gl.iga.ksi.fit.cvut.cz/tools/gallery:latest
+  ACADEMY_DOCKER_IMAGE: registry.gl.iga.ksi.fit.cvut.cz/tools/gallery:latest
+  ACADEMY_LANG: "gallery"
+  ACADEMY_EDITABLE: |
+    project.jpg
+    project.mp4
+  RUNNER_TAG: "docker"
+  GALLERY_TITLE: "Galerie BI-MVT 2024"
+  GALLERY_PEREX: "Galerie studentských prací v předmětu BI-MVT v roce 2024. Galerie obsahuje jak náhled projektu, tak i jeho video-prezentaci."
+  GALLERY_THUMBNAIL_SIZE: "320x180"
+  GALLERY_FULL_SIZE: "1920x1080"
+  RUNNER_TAG: "docker"

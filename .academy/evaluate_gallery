@@ -1,0 +1,156 @@
+#!/bin/bash
+
+declare THUMBNAIL_SIZE="${GALLERY_THUMBNAIL_SIZE:-192x108}"
+declare FULL_SIZE="${GALLERY_FULL_SIZE:-1920x1080}"
+declare -A suffix_remap=(
+  ['mp4']='jpg'
+  ['mkv']='jpg'
+)
+
+shopt -s extglob nullglob
+
+thumbnail_name() {
+  # uloží jméno náhledu do proměnné tn_file
+  local file="${1##*/}"
+  local suffix="${file##*.}"
+  local dir="${1%/*}"
+  local output_var="${2}"
+  # jméno souboru náhledu
+  # původně adresář/soubor.mp4 => adresář/tn_soubor.jpg
+  #printf -v "${output_var}" "%s/tn_%s" "${dir}" "${file/%.${suffix}/.${suffix_remap[${suffix}]:-${suffix}}}"
+  # nyní adresář/soubor.mp4 => adresář/tn_soubor_mp4.jpg
+  # aby bylo možné dělat náhledy na soubory stejného jména, ale jiné přípony, např. aby soubor.jpg a soubor.mp4 měli samostatné náhledy
+  printf -v "${output_var}" "%s/tn_%s" "${dir}" "${file/%.${suffix}/_${suffix}}.${suffix_remap[${suffix}]:-${suffix}}"
+}
+
+thumbnail() {
+  # Vytvoří náhled ze zadaného média ($1)
+  local file="${1##*/}"
+  local suffix="${file##*.}"
+  local dir="${1%/*}"
+  # jméno souboru náhledu
+  local tn_file
+  thumbnail_name "${1}" tn_file
+  #printf "Thumbnail: %s => %s\n" "${1}" "${tn_file}" >&2
+  # vytvoření náhledu
+  if [[ -n "${suffix_remap[${suffix}]}" ]]; then
+    # convert videa na obrazek
+    local W H w h r
+    W="${THUMBNAIL_SIZE%x*}"
+    H="${THUMBNAIL_SIZE#*x}"
+    (( r=30, w=W/2, h=H/2 ))
+    convert "${1}[0]" \
+      -resize "${THUMBNAIL_SIZE}" -gravity center -background white -extent "${THUMBNAIL_SIZE}" \
+      -fill none -stroke '#ffffffaa' -strokewidth 5 -draw "circle $w,$h $((r+r*w/100)),$h" \
+      -stroke none -fill '#ffffffaa' -draw "polygon $((w-r*w/300)),$((h-r/2)) $((w-r*w/300)),$((h+r/2)) $((w+r*w/166)),$h" \
+      "${tn_file}"
+  else
+    # convert obrazek na obrazek
+    convert "${1}" -resize "${THUMBNAIL_SIZE}" -gravity center -background white -extent "${THUMBNAIL_SIZE}" "${tn_file}"
+  fi
+}
+
+fix_size() {
+  if [[ "$( identify -format "%wx%h" "${1}" )" != "${FULL_SIZE}" ]]; then
+    convert "${1}" -resize "${FULL_SIZE}" -gravity center -background white -extent "${FULL_SIZE}" "${1}"
+  fi
+}
+
+evaluate_inside_collect() {
+
+  # Spouštěno během collectu
+  local tn_file
+
+  # Přidat studentské soubory do galerie, pokud se liší od výchozích
+  for filepath in ${ACADEMY_EDITABLE}; do
+    if [[ $( stat -c '%s' "${filepath}" ) -eq ${file_size["$filepath"]} ]]; then
+      # Odstranit soubory z galerie, pokud se vrátil výchozí soubor
+      if [[ -f "${local_gallery:?}/${user_name:?}/${filepath}" ]]; then
+        printf '%s\n' "Reset: ${filepath}"
+        thumbnail_name "${filepath}" tn_file
+        rm "${local_gallery}/${user_name}/${filepath}" "${local_gallery}/${user_name}/${tn_file}"
+      fi
+      continue
+    fi
+    if [[ "${filepath}" == */* ]]; then
+      mkdir -p "${local_gallery:?}/${user_name:?}/${filepath%/*}"
+    else
+      mkdir -p "${local_gallery:?}/${user_name:?}"
+    fi
+    # Zkontrolovat rozměry
+    if [[ "${filepath}"  = *.@(jpg|png) ]]; then
+      fix_size "${filepath}"
+    fi
+    # Pokud není změněný oproti galerii, přeskoč
+    if cmp "${filepath}" "${local_gallery}/${user_name}/${filepath}" 2>/dev/null; then
+      printf '%s\n' "Unchanged: ${filepath}"
+      continue
+    fi
+    # Jinak zkopíruj do galerie
+    cp -v "${filepath}" "${local_gallery}/${user_name}/${filepath}"
+    # Vytvořit náhled
+    if [[ "${filepath}"  = *.@(jpg|png|mp4|mkv) ]]; then
+      thumbnail "${local_gallery}/${user_name}/${filepath}"
+    fi
+  done
+
+}
+
+add_badge() {
+  printf '%s: %s\n' "${1}" "${2}" >> "${BADGES_TXT}"
+}
+info() {
+  printf '%s[info]: %s\n' "${0}" "$*" >&2
+}
+test_results() {
+  printf '%s[test]: %-20s %11s\n' "${0}" "${task}" "[ ${1} ]" >&2
+}
+check_files() {
+  ok=0
+  for file in "${files[@]}"; do
+    [[ -f "${task}/$file" ]] \
+    || continue
+    size="$( stat -c '%s' "${task}/${file}" )"
+    size_expected="${file_size[${file##*.}]}"
+    (( size != size_expected )) \
+    || continue
+    (( ok++ ))
+  done
+  if (( ok == ${#files[@]} )); then
+    (( passed++ ))
+    test_results OK
+  else
+    test_results Missing
+  fi
+}
+
+evaluate_outside_collect() {
+  # Spouštěno mimo collect
+
+  # Načtení velikostí výchozích souborů
+  declare -A file_size=( [mp4]=9066 [jpg]=46389 )
+
+  # Zjistit, které soubory jsou jiné velikosti než výchozí
+
+  files=( ${ACADEMY_EDITABLE} )
+  total=0 passed=0
+  for task in [01][0-9]-*/; do
+    (( total++ ))
+    check_files
+  done
+  add_badge "files" "${passed}/${total}"
+}
+
+
+
+cd "${WORKING_DIR:?}" || exit
+
+if [[ -n "${file_size_export}" || -n "${ACADEMY_EDITABLE}" ]]; then
+  # Načtení velikostí výchozích souborů
+  eval "${file_size_export:?Missing env. variable 'file_size'}"
+  #echo evaluate_inside_collect
+  evaluate_inside_collect
+else
+  #echo evaluate_outside_collect
+  evaluate_outside_collect
+fi

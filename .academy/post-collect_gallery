@@ -1,0 +1,89 @@
+#!/bin/bash
+
+echo "Post-collect: Gallery"
+
+# Očekávané nastavené proměnné
+: "${local_gallery:?}"
+: "${readme:?}"
+
+shopt -s globstar nullglob extglob
+declare -A suffix_remap=(
+  ['mp4']='jpg'
+  ['mkv']='jpg'
+)
+
+thumbnail_name() {
+  # uloží jméno náhledu do proměnné tn_file
+  local file="${1##*/}"
+  local suffix="${file##*.}"
+  local dir="${1%/*}"
+  local output_var="${2}"
+  # jméno souboru náhledu
+  # původně adresář/soubor.mp4 => adresář/tn_soubor.jpg
+  #printf -v "${output_var}" "%s/tn_%s" "${dir}" "${file/%.${suffix}/.${suffix_remap[${suffix}]:-${suffix}}}"
+  # nyní adresář/soubor.mp4 => adresář/tn_soubor_mp4.jpg
+  # aby bylo možné dělat náhledy na soubory stejného jména, ale jiné přípony, např. aby soubor.jpg a soubor.mp4 měli samostatné náhledy
+  printf -v "${output_var}" "%s/tn_%s" "${dir}" "${file/%.${suffix}/_${suffix}}.${suffix_remap[${suffix}]:-${suffix}}"
+}
+
+
+
+
+for i in "${local_gallery}"/*; do
+  user_name="${i##*/}"
+  case "${user_name}" in
+    README.md|ACADEMY*) continue;;
+  esac
+  real_name="$( get_user_name )"
+  if [[ -f "${local_gallery}/${user_name}/name.txt" ]]; then
+    description=" - $( head -n 1 "${local_gallery}/${user_name}/name.txt" | tr -d '!@#$%^&*{}[]()' )"
+  else
+    description=''
+  fi
+  printf '## %s%s\n\n' "${real_name} (${user_name})" "${description}" >> "${readme}"
+  # sources.jpg tn_sources_jpg.jpg
+  # result.svg tn_result_svg.jpg
+  for file in "${local_gallery}/${user_name}"/!(tn_*); do
+    declare tn_file
+    thumbnail_name "${file}" tn_file
+    target_path="${file#"${local_gallery}"}"
+    tn_path="${tn_file#"${local_gallery}"}"
+    case "${file##*/}" in
+      result.jpg)
+        continue
+        ;;
+      result.svg)
+        [[ -f "${tn_file%.svg}.jpg" ]] \
+        || continue
+        tn_path="${tn_path%.svg}.jpg"
+        ;;
+    esac
+    printf '[![%s](%s)](%s)\n' \
+      "${user_name}" \
+      "${tn_path}" \
+      "${target_path}" \
+      >> "${readme}"
+  done
+  printf '\n\n' >> "${readme}"
+done
+
+printf '*Generated: %s*\n\n' "$( date '+%F %T [%Z]' )" >> "${readme}"
+
+cat "${readme}" >&2
+
+
+# Add-commit-push galerii
+git config --global user.email "barinkl+gallery@fit.cvut.cz"
+git config --global user.name "Gallery Creator"
+
+git -C "${local_gallery}" status
+git -C "${local_gallery}" remote -v
+git -C "${local_gallery}" add .
+git -C "${local_gallery}" commit -m "Update gallery"
+git -C "${local_gallery}" push
+
+
+# Clean-up
+#rm -rf "${local_gallery}"
+rm -rf .collect
+mkdir .collect

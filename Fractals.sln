@@ -1,0 +1,19 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2012
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fractals", "Fractals.csproj", "{A2A33914-79FB-4D04-A0F6-C54827C7C5E2}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+	Debug|Any CPU = Debug|Any CPU
+	ExportDebug|Any CPU = ExportDebug|Any CPU
+	ExportRelease|Any CPU = ExportRelease|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A2A33914-79FB-4D04-A0F6-C54827C7C5E2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2A33914-79FB-4D04-A0F6-C54827C7C5E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2A33914-79FB-4D04-A0F6-C54827C7C5E2}.ExportDebug|Any CPU.ActiveCfg = ExportDebug|Any CPU
+		{A2A33914-79FB-4D04-A0F6-C54827C7C5E2}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
+		{A2A33914-79FB-4D04-A0F6-C54827C7C5E2}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
+		{A2A33914-79FB-4D04-A0F6-C54827C7C5E2}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+	EndGlobalSection
+EndGlobal

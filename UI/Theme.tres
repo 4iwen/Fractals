@@ -1,0 +1,11 @@
+[gd_resource type="Theme" load_steps=3 format=3 uid="uid://bjvp346fy0iw1"]
+
+[ext_resource type="FontFile" uid="uid://de4ogxff0ffa2" path="res://UI/7x5.ttf" id="1_h0bm5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m3om6"]
+bg_color = Color(0.33, 0.33, 0.33, 1)
+
+[resource]
+default_font = ExtResource("1_h0bm5")
+BoxContainer/constants/separation = 12
+Panel/styles/panel = SubResource("StyleBoxFlat_m3om6")

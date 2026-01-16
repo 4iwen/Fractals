@@ -1,0 +1,33 @@
+#!/bin/bash
+echo "Pre-collect: Gallery"
+
+export gallery_name="${CI_PROJECT_NAME}-gallery"
+export gallery_url="git@${CI_SERVER_HOST}:${CI_PROJECT_NAMESPACE}/${gallery_name}.git"
+export local_gallery="/tmp/${gallery_name}"
+export readme="${local_gallery}/README.md"
+
+
+# Přidání klíče serveru a klienta
+# shellcheck disable=SC2046
+eval $( ssh-agent -s )
+ssh-keyscan "${CI_SERVER_HOST}" >> ~/.ssh/known_hosts
+base64 -d <<< "${SSH_PRIVATE_KEY}" | ssh-add -
+
+# První běh -> Naklonovat galerii, vytvořit README.md
+rm -rf "${local_gallery}" 2>/dev/null
+ssh -T "git@${CI_SERVER_HOST}"
+git clone -vb "${CI_DEFAULT_BRANCH}" "${gallery_url}" "${local_gallery}"
+printf '%s\n\n' "# ${GALLERY_TITLE}" "${GALLERY_PEREX}" > "${readme}"
+
+# Nastavit správný remote (proč?)
+git -C "${local_gallery}" remote set-url origin "${gallery_url}"
+
+# Zjistit velikosti výchozích (placeholder) souborů
+declare -A file_size=()
+# shellcheck disable=SC2086
+for file in ${ACADEMY_EDITABLE}; do
+  size="$( stat -c '%s' "${file}" )"
+  file_size["${file}"]="${size}"
+done
+export file_size_export
+file_size_export="$( declare -p file_size )"
