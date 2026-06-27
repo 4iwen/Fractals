@@ -2,7 +2,8 @@
 
 Interaktivní prohlížeč fraktůlů napsaný v C# v Godot Enginu.
 
-![project - obrázek](project.png "EDIT|UPLOAD")
+![Showcase](showcase.gif)
+![Showcase](showcase1.gif)
 
 ## Uživatelská dokumentace
 
